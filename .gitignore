@@ -1,0 +1,23 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.env
+
+# Local dataset files: do not commit CICIDS2017 samples.
+data/*.csv
+data/*.CSV
+data/*.zip
+data/*.pcap
+
+# Generated outputs
+results*/
+*.png
+*.log
+
+# OS / IDE
+.DS_Store
+.vscode/
+.idea/
