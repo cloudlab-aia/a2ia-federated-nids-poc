@@ -1,0 +1,7 @@
+Seed,Partition A,Partition B,Overlap rows
+46,Client 1,Client 2,0
+46,Client 1,Client 3,0
+46,Client 1,Global test,0
+46,Client 2,Client 3,0
+46,Client 2,Global test,0
+46,Client 3,Global test,0

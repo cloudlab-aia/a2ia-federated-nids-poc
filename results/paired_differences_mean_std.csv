@@ -1,0 +1,7 @@
+Metric,Mean paired difference,Std paired difference
+Accuracy difference (A2IA-FedAvg),0.3166666666666667,0.03146846746259568
+Attack precision difference (A2IA-FedAvg),1.0,0.0
+Attack recall difference (A2IA-FedAvg),0.95,0.09440540238778711
+Attack F1 difference (A2IA-FedAvg),0.9722984212408325,0.05320271673677561
+False positives difference (A2IA-FedAvg),0.0,0.0
+False negatives difference (A2IA-FedAvg),-4750.0,472.0270119389356

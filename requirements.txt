@@ -1,6 +1,8 @@
-numpy<2
-pandas
-scikit-learn
-matplotlib
-torch
-torch-geometric
+# Reproducible Python 3.11 environment.  PyTorch 2.2.2 is retained because it
+# provides macOS x86_64 wheels for Intel Macs as well as Linux wheels.
+numpy==1.26.4
+pandas==2.2.2
+scikit-learn==1.5.1
+matplotlib==3.9.1
+torch==2.2.2
+torch-geometric==2.5.3

@@ -1,0 +1,5 @@
+Seed,Graph,IP nodes,Port nodes,Benign flows,Attack flows,Flow edges
+42,Client 1 (benign-only),1391,9682,12000,0,12000
+42,Client 2 (benign-only),1379,9681,12000,0,12000
+42,Client 3 (benign + rare DDoS),1406,11182,12000,2000,14000
+42,Global test,1259,12052,10000,5000,15000

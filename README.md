@@ -1,108 +1,205 @@
-# A2IA Federated NIDS Proof of Concept (PoC)
+# A2IA Federated NIDS Proof of Concept
 
-This repository contains a proof of concept for A2IA. A federated network intrusion detection using a Heterogeneous Attention Network (HAN) over an IP-port heterogeneous graph built from CICIDS2017 flow-level CSV samples. 
+This repository contains the experiment for the NGEN-AI A2IA paper. It
+has a deliberately narrow objective: demonstrate rare-signal dilution in a
+controlled, **single-round, three-client non-IID setting with honest
+participants**. The main experiment retains \(\lambda=12\), while a compact
+five-value sensitivity analysis checks whether the observed behavior depends
+on that single amplification setting.
 
-The experiment simulates three federated NIDS clients:
+The model is a two-layer `HANConv`-based heterogeneous edge classifier over an
+IP-port graph derived from CICIDS2017 flow rows. A flow is a labelled edge; its
+numeric flow fields and protocol are edge attributes. Each node type receives
+one incoming relation, so this PoC does not claim to demonstrate competition
+among multiple semantic metapaths.
 
-1. Client 1 trained only with benign Monday traffic.
-2. Client 2 trained only with benign Monday traffic.
-3. Client 3 trained with benign Monday traffic plus a controlled amount of Friday DDoS attack traffic.
+## Experimental scenario
 
-After local training, the script compares two aggregation strategies:
+All samples come from
+`Friday-WorkingHours-Afternoon-DDos.pcap_ISCX.csv`, removing the original
+Monday-versus-Friday class confound.
 
-- **FedAvg**, using equal weights across clients.
-- **A2IA**, using the distance from each client update to a benign-update centroid, computed by default over the classifier layers.
+| Partition | Benign flows | DDoS flows | Total |
+|---|---:|---:|---:|
+| Client 1 | 12,000 | 0 | 12,000 |
+| Client 2 | 12,000 | 0 | 12,000 |
+| Client 3 | 12,000 | 2,000 | 14,000 |
+| Global test | 10,000 | 5,000 | 15,000 |
 
-The original dataset files are **not included** in this repository. They must be placed locally in the `data/` directory.
+The four partitions are sampled without replacement and audited by stable CSV
+row identifier. The complete experiment is repeated for seeds 42–46. Each seed
+controls the partition, common model initialization and derived local training
+randomness.
+
+## Aggregation
+
+Standard FedAvg uses sample-proportional weights:
+
+\[
+p_k=\frac{n_k}{\sum_j n_j}.
+\]
+
+For the configured client sizes, these are approximately 0.315789, 0.315789
+and 0.368421.
+
+A2IA first projects each client update onto the classifier tensors, finds the
+closest pair without using client labels, and constructs their sample-weighted
+majority-consensus reference. If \(s_k\) is a client's distance from that
+reference and \(\tilde{s}_k=s_k/\max_j(s_j)\), then:
+
+\[
+\omega_k=\frac{p_k(1+\lambda\tilde{s}_k)}
+                {\sum_j p_j(1+\lambda\tilde{s}_j)}.
+\]
+
+This makes `lambda = 0` exactly equivalent to FedAvg. The closest-pair rule is
+a controlled-setting majority heuristic, **not** a defense against Byzantine
+or colluding clients.
+
+## Lambda sensitivity analysis
+
+The default run evaluates:
+
+\[
+\lambda \in \{0,3,6,12,24\}.
+\]
+
+`lambda = 0` is an executable consistency control and must reproduce FedAvg
+exactly. Values 3 and 6 represent moderate amplification, 12 is the primary
+configuration retained from preliminary exploratory development, and 24 tests
+a stronger setting. The purpose of this grid is to characterize sensitivity,
+not to select an optimal lambda from test-set performance.
+
+Within each seed, the client partitions, common initialization and three
+locally trained models are identical for every lambda value. The
+lambda-independent projected updates, closest pair, reference and A2IA scores
+are computed once; only the aggregation weights and resulting global model
+change. Consequently, the sensitivity comparison adds aggregation and
+evaluation work but does not retrain the local HAN models.
+
+## Normalization
+
+Heavy-tailed flow fields first receive a deterministic signed `log1p`
+transform. For every seed, one z-score is then obtained by aggregating count,
+mean and centred sum of squares from the three client training partitions and
+is reused for all client and test graphs. The test partition never contributes
+normalization statistics. In a real privacy-preserving deployment, these
+summaries would still need a suitable secure aggregation protocol.
 
 ## Repository structure
 
 ```text
 .
-├── main.py                         # Main entry point
-├── requirements.txt                # pip dependencies
+├── main.py
+├── requirements.txt
 ├── data/
-│   └── README.md                   # Local dataset placement instructions
-├── src/
-│   └── federated_han_nids/
-│       ├── aggregation.py          # FedAvg and A2IA aggregation logic
-│       ├── config.py               # Experiment configuration constants
-│       ├── data_loading.py         # CICIDS2017 loading and cleaning functions
-│       ├── evaluation.py           # Classification metrics
-│       ├── experiment.py           # End-to-end experiment orchestration
-│       ├── graph_builder.py        # Heterogeneous graph construction
-│       ├── model.py                # HAN edge-classification model
-│       ├── training.py             # Local training and prediction utilities
-│       └── visualization.py        # CSV outputs and plots
-└── results/                        # Generated results directory
+│   └── README.md
+├── src/federated_han_nids/
+│   ├── aggregation.py
+│   ├── config.py
+│   ├── data_loading.py
+│   ├── evaluation.py
+│   ├── experiment.py
+│   ├── graph_builder.py
+│   ├── model.py
+│   ├── training.py
+│   ├── utils.py
+│   ├── visualization.py
+│   └── weighting.py
+├── tests/
+└── results/
 ```
 
-## Dataset files
+## Dataset
 
-Create a local `data/` directory and place the following CICIDS2017 flow CSV files inside it:
+Obtain CICIDS2017 from its original source and place this file locally:
 
 ```text
-data/Monday-WorkingHours.pcap_ISCX.csv
 data/Friday-WorkingHours-Afternoon-DDos.pcap_ISCX.csv
 ```
 
-## Installation with pip
+The dataset is not included in this repository.
 
-I use Python 3.11 because Pytorch give me problems with newer versions.
+## Reproducible installation
+
+The pinned environment targets Python 3.11. PyTorch 2.2.2 is retained because
+it supports Intel macOS x86_64, as well as Linux. On an Intel Mac or Linux:
 
 ```bash
 python3.11 -m venv .venv
 source .venv/bin/activate
-pip install --upgrade pip
-pip install -r requirements.txt
+python -m pip install --upgrade pip
+python -m pip install -r requirements.txt
 ```
 
-## Run the proof of concept
+## Run
+
+Run the predefined five-seed experiment:
 
 ```bash
 python main.py
 ```
 
-The program will:
+Optional command-line overrides are available for reproducibility checks:
 
-1. Load and clean the Monday and Friday CICIDS2017 CSV flow files.
-2. Select the numeric flow features available in both files.
-3. Create three simulated federated clients and one global test set.
-4. Build IP-port heterogeneous graphs.
-5. Train one HAN model per client.
-6. Aggregate the local models with FedAvg and A2IA.
-7. Evaluate local and global models on the global test graph.
-8. Save CSV summaries and plots under `results_han_federated_v2/`.
-
-## Generated outputs
-
-The experiment generates:
-
-```text
-results_han_federated_v2/graph_summary.csv
-results_han_federated_v2/results_summary.csv
-results_han_federated_v2/aggregation_weights.csv
-results_han_federated_v2/training_losses.csv
-results_han_federated_v2/attack_recall_han.png
-results_han_federated_v2/false_negatives_han.png
-results_han_federated_v2/aggregation_weights_han.png
-results_han_federated_v2/a2ia_scores_han.png
-results_han_federated_v2/losses_han.png
+```bash
+python main.py --seeds 42 43 44 45 46 --epochs 35 \
+  --friday-csv data/Friday-WorkingHours-Afternoon-DDos.pcap_ISCX.csv \
+  --output-dir results
 ```
 
-## Main configuration parameters
+Do not select `A2IA_LAMBDA` from test performance. Its value is fixed in
+`src/federated_han_nids/config.py` for the main result. The default sensitivity
+grid can be reproduced explicitly:
 
-Most experiment parameters are defined in `src/federated_han_nids/config.py`, including:
+```bash
+python main.py --lambda-values 0 3 6 12 24
+```
 
-- Dataset file paths.
-- Number of benign and attack samples.
-- Number of local training epochs.
-- Learning rate and weight decay.
-- HAN hidden size, output size, number of attention heads and dropout.
-- A2IA amplification factor and score mode.
-- Decision threshold.
+The primary value 12 must be present in any custom grid so that the main
+FedAvg-versus-A2IA result remains available.
 
-## Dataset and citation notice
+## Generated evidence
 
-This code is intended for research and educational use. The CICIDS2017 files are not redistributed here. Users should obtain the dataset from its original source, comply with the dataset license or terms of use, and cite the dataset appropriately in any derived work.
+Each `results/seed_<seed>/` directory contains the unrounded metrics, graph
+summary, training losses, aggregation weights, pairwise update distances,
+selected consensus pair, partition-overlap audit and fitted normalization
+parameters for that seed.
 
+The root `results/` directory contains:
+
+- `results_by_seed.csv` and `results_mean_std.csv`;
+- `aggregation_weights_by_seed.csv` and
+  `aggregation_weights_mean_std.csv`;
+- `paired_differences_by_seed.csv` and
+  `paired_differences_mean_std.csv`;
+- `lambda_sensitivity_by_seed.csv` and
+  `lambda_sensitivity_mean_std.csv`;
+- `lambda_weights_by_seed.csv` and `lambda_weights_mean_std.csv`;
+- `consensus_selection_by_seed.csv`;
+- `consensus_selection_counts.csv`;
+- `partition_audit_by_seed.csv`;
+- `normalization_parameters_by_seed.csv`;
+- `run_manifest.json`, including configuration and exact runtime versions;
+- mean ± SD plots, a per-seed paired recall plot, and lambda-sensitivity plots
+  for detection metrics and aggregation weights.
+
+Each `seed_<seed>/` directory also contains `lambda_sensitivity.csv` and
+`lambda_weights.csv`. Generated result files are intentionally eligible for
+Git tracking so that the exact evidence reported in the paper can be committed.
+Run the full experiment before publishing the repository.
+
+Run the claims-critical tests with Python's built-in test runner:
+
+```bash
+PYTHONPATH=src python -m unittest discover -s tests -v
+```
+
+## Scope limitations
+
+This code simulates one aggregation round after 35 local full-graph Adam
+epochs. It aggregates local model states/updates, not per-batch gradients. It
+does not implement PAHE, secure aggregation, network communication, Byzantine
+robustness, poisoning defenses or collusion resistance. Multi-round behavior,
+additional clients, attack families, prevalence levels, datasets, graph
+schemas and HGNN baselines are reserved for future work.

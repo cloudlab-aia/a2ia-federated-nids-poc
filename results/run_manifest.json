@@ -1,0 +1,70 @@
+{
+  "aggregation": {
+    "a2ia_lambda_sensitivity_values": [
+      0.0,
+      3.0,
+      6.0,
+      12.0,
+      24.0
+    ],
+    "a2ia_primary_lambda": 12.0,
+    "a2ia_reference": "sample-weighted centroid of closest projected-update pair",
+    "a2ia_score_projection": "classifier",
+    "fedavg": "sample proportional",
+    "lambda_analysis_purpose": "Sensitivity characterization only; not test-set selection of an optimal value",
+    "lambda_zero_equals_fedavg": true,
+    "primary_lambda_provenance": "Retained from preliminary exploratory development and fixed for all reported seeds"
+  },
+  "data": {
+    "attacks_client_3": 2000,
+    "benign_per_client": 12000,
+    "classes": "BENIGN and DDoS from the same Friday capture",
+    "file": "data/Friday-WorkingHours-Afternoon-DDos.pcap_ISCX.csv",
+    "partitions_disjoint": true,
+    "test_attack": 5000,
+    "test_benign": 10000
+  },
+  "experiment": {
+    "deterministic_torch_requested": true,
+    "device": "cpu",
+    "learning_rate": 0.002,
+    "local_epochs": 35,
+    "local_models_reused_across_lambda_values": true,
+    "seeds": [
+      42,
+      43,
+      44,
+      45,
+      46
+    ],
+    "threshold": 0.5,
+    "weight_decay": 0.0001
+  },
+  "model": {
+    "dropout": 0.15,
+    "heads": 2,
+    "hidden_channels": 32,
+    "out_channels": 32,
+    "type": "two-layer HANConv-based heterogeneous edge classifier"
+  },
+  "out_of_scope": [
+    "Byzantine clients",
+    "model poisoning",
+    "collusion",
+    "multi-round convergence",
+    "secure aggregation or PAHE",
+    "additional attack families",
+    "additional datasets"
+  ],
+  "runtime": {
+    "matplotlib": "3.9.1",
+    "numpy": "1.26.4",
+    "pandas": "2.2.2",
+    "platform": "macOS-15.7.7-x86_64-i386-64bit",
+    "python": "3.11.9",
+    "scikit-learn": "1.5.1",
+    "torch": "2.2.2",
+    "torch-geometric": "2.5.3"
+  },
+  "scope": "Controlled single-round three-client non-IID experiment with honest participants"
+}

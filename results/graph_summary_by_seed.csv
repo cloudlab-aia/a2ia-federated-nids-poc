@@ -1,0 +1,21 @@
+Seed,Graph,IP nodes,Port nodes,Benign flows,Attack flows,Flow edges
+42,Client 1 (benign-only),1391,9682,12000,0,12000
+42,Client 2 (benign-only),1379,9681,12000,0,12000
+42,Client 3 (benign + rare DDoS),1406,11182,12000,2000,14000
+42,Global test,1259,12052,10000,5000,15000
+43,Client 1 (benign-only),1391,9665,12000,0,12000
+43,Client 2 (benign-only),1390,9765,12000,0,12000
+43,Client 3 (benign + rare DDoS),1415,11129,12000,2000,14000
+43,Global test,1312,12162,10000,5000,15000
+44,Client 1 (benign-only),1409,9663,12000,0,12000
+44,Client 2 (benign-only),1360,9664,12000,0,12000
+44,Client 3 (benign + rare DDoS),1427,11200,12000,2000,14000
+44,Global test,1242,12075,10000,5000,15000
+45,Client 1 (benign-only),1420,9669,12000,0,12000
+45,Client 2 (benign-only),1389,9748,12000,0,12000
+45,Client 3 (benign + rare DDoS),1427,11139,12000,2000,14000
+45,Global test,1233,12051,10000,5000,15000
+46,Client 1 (benign-only),1378,9651,12000,0,12000
+46,Client 2 (benign-only),1427,9656,12000,0,12000
+46,Client 3 (benign + rare DDoS),1407,11130,12000,2000,14000
+46,Global test,1219,12098,10000,5000,15000

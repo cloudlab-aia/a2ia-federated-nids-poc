@@ -1,0 +1,6 @@
+Seed,Model,Accuracy,Attack precision,Attack recall,Attack F1,False positives,False negatives
+44,Local HAN client 1,0.6666666666666666,0.0,0.0,0.0,0,5000
+44,Local HAN client 2,0.6666666666666666,0.0,0.0,0.0,0,5000
+44,Local HAN client 3,1.0,1.0,1.0,1.0,0,0
+44,Global HAN FedAvg,0.6666666666666666,0.0,0.0,0.0,0,5000
+44,Global HAN A2IA,0.9270666666666667,1.0,0.7812,0.8771614641814507,0,1094

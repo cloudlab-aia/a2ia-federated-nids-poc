@@ -1,0 +1,16 @@
+Seed,Client A,Client B,Projected update distance,Selected for majority reference
+42,Client 1,Client 2,0.4197275886476428,True
+42,Client 1,Client 3,4.50300629262336,False
+42,Client 2,Client 3,4.487864686636493,False
+43,Client 1,Client 2,0.33811759913785383,True
+43,Client 1,Client 3,4.060611029503917,False
+43,Client 2,Client 3,4.0543580822955905,False
+44,Client 1,Client 2,0.2675065217378057,True
+44,Client 1,Client 3,4.091536152973712,False
+44,Client 2,Client 3,4.088337578349614,False
+45,Client 1,Client 2,0.36665060733184446,True
+45,Client 1,Client 3,4.479990926124232,False
+45,Client 2,Client 3,4.47615675565905,False
+46,Client 1,Client 2,0.4539728589619421,True
+46,Client 1,Client 3,4.4793153823081875,False
+46,Client 2,Client 3,4.4671018648584715,False

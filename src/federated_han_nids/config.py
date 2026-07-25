@@ -1,20 +1,24 @@
-"""Central configuration for the PoC."""
+"""Central configuration for the controlled single-round PoC."""
 
 from pathlib import Path
 
-import torch
-
-# Dataset paths. The CSV files are intentionally not included in the repository.
+# CICIDS2017 files are intentionally not included in the repository.  The
+# revised experiment uses benign and DDoS rows from the same Friday capture so
+# that capture day is not perfectly confounded with class label.
 DATA_DIR = Path("data")
-MONDAY_CSV = DATA_DIR / "Monday-WorkingHours.pcap_ISCX.csv"
 FRIDAY_CSV = DATA_DIR / "Friday-WorkingHours-Afternoon-DDos.pcap_ISCX.csv"
 
 OUTPUT_DIR = Path("results")
 
-RANDOM_STATE = 42
-DEVICE = "cuda" if torch.cuda.is_available() else "cpu"
+# Five complete, independent repetitions of data partitioning, model
+# initialization and local training.
+SEEDS = (42, 43, 44, 45, 46)
+DEVICE = "auto"
+DETERMINISTIC_TORCH = True
 
-# Limits used to keep the proof of concept lightweight.
+# Upper limits keep the PoC lightweight while leaving enough disjoint rows for
+# all partitions.  Unlike the original PoC, requested partition sizes are
+# strict: the program stops rather than silently shrinking an experiment.
 MAX_BENIGN_TOTAL = 80000
 MAX_ATTACK_TOTAL = 20000
 
@@ -34,10 +38,14 @@ HAN_OUT_CHANNELS = 32
 HAN_HEADS = 2
 DROPOUT = 0.15
 
-# Aggregation and evaluation parameters.
+# Aggregation and evaluation parameters.  Lambda=12 is retained as the primary
+# configuration from preliminary development and is fixed for all five
+# reported seeds.  The additional values characterize sensitivity; they are
+# not used to select an "optimal" value from test performance.
 A2IA_LAMBDA = 12.0
+A2IA_LAMBDA_VALUES = (0.0, 3.0, 6.0, 12.0, 24.0)
 THRESHOLD = 0.50
-A2IA_SCORE_MODE = "classifier"  # Use "classifier" or "all".
+A2IA_SCORE_MODE = "classifier"  # "classifier" projection or the full model.
 
 COLUMN_ALIASES = {
     "src_ip": ["Source IP", "Src IP", "SrcIP", "SourceIP", "src_ip", "source_ip", " Source IP", " Src IP"],

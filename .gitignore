@@ -12,9 +12,10 @@ data/*.CSV
 data/*.zip
 data/*.pcap
 
-# Generated outputs
-results*/
-*.png
+# Local scratch outputs.  The canonical results/ directory and its figures are
+# intentionally trackable so that evidence reported in the paper can be
+# published with the repository.
+results-local/
 *.log
 
 # OS / IDE

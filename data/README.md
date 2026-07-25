@@ -1,12 +1,16 @@
 # Local data directory
 
-Place the CICIDS2017 CSV flow files used by the proof of concept in this directory.
+Place this CICIDS2017 flow CSV in this directory:
 
-Expected filenames:
+```text
+Friday-WorkingHours-Afternoon-DDos.pcap_ISCX.csv
+```
 
-- `Monday-WorkingHours.pcap_ISCX.csv`
-- `Friday-WorkingHours-Afternoon-DDos.pcap_ISCX.csv`
+The revised PoC takes both `BENIGN` and DDoS rows from this same capture. This
+avoids the original perfect association between capture day and class label.
+The program creates disjoint client and test partitions from stable source-row
+identifiers and stops if the cleaned file is too small for the configured
+partition sizes.
 
-These files are intentionally not included in the repository. Users must obtain
-them from the original dataset source and comply with its own license and usage
-conditions.
+The dataset is intentionally not redistributed. Obtain it from the original
+source, comply with its terms, and cite CICIDS2017 in derived work.
